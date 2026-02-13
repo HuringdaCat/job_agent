@@ -1,0 +1,25 @@
+[tool.poetry]
+name = "job-agent"
+version = "0.1.0"
+description = "A locally running job searching agent"
+authors = ["Your Name <you@example.com>"]
+readme = "README.md"
+packages = [{include = "job_agent"}]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+pydantic = "^2.0"
+typer = "^0.9.0"
+pyyaml = "^6.0"
+requests = "^2.31"
+beautifulsoup4 = "^4.12"
+sqlite-utils = "^3.35"
+rich = "^13.7"
+python-dotenv = "^1.0"
+
+[tool.poetry.scripts]
+job-agent = "job_agent.agent:app"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

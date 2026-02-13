@@ -1,0 +1,45 @@
+search:
+  keywords:
+    - "Software Engineer"
+    - "Python Developer"
+    - "Backend Engineer"
+  exclude_keywords:
+    - "Intern"
+    - "Support"
+    - "Sales"
+  locations:
+    - "London, UK"
+    - "Remote"
+  remote_policy: "remote-allowed" # "remote-only", "on-site", "remote-allowed"
+  seniority:
+    - "Mid"
+    - "Senior"
+
+discovery:
+  sources:
+    linkedin: true
+    indeed: false
+    hacker_news: true
+  
+scoring:
+  weights:
+    title_match: 0.5
+    seniority_match: 0.3
+    remote_match: 0.2
+  
+filters:
+  companies:
+    allowlist: []
+    blocklist:
+      - "Revature"
+      - "Canonical" # Example
+
+run_limits:
+  max_pages_per_source: 3
+  max_jobs_total: 50
+  delay_seconds: 2
+
+sinks:
+  sqlite: true
+  csv: false
+  notion: false
