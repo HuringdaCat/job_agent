@@ -43,3 +43,8 @@ sinks:
   sqlite: true
   csv: false
   notion: false
+  google_sheet:
+    enabled: false
+    credentials_file: "credentials.json"
+    sheet_id: "your_google_sheet_id_here"
+    sheet_name: "Job Search Results"

@@ -1,63 +1,98 @@
-# Job Agent
+# Job Search Agent
 
-A locally running, config-driven job searching agent.
+A sophisticated, config-driven job search automation tool designed to find high-quality listings while prioritizing canonical sources and clean data.
 
-## Structure
+## 🚀 Key Features
+
+*   **Reliability First**: Prioritizes direct source / ATS links (Greenhouse, Lever, Ashby, Workday) over aggregators.
+*   **Tiered Search Strategy**:
+    *   **Tier 1**: Targeted ATS search for direct company listings.
+    *   **Tier 2**: Aggregator search (LinkedIn, Indeed, Glassdoor) via `JobSpy` as a fallback.
+*   **Smart Deduplication**: Uses content fingerprinting (`job_key`) and canonical URL resolution to prevent duplicates across runs.
+*   **Custom Scoring**: Weighted scoring system for Title, Seniority, Remote status, and Company Allow/Blocklists.
+*   **Google Sheets Sync**: Structured, normalized rows (Title, Company, Location, Fit Score, Action, Reasons) synced to your sheet.
+*   **Config-Driven**: All preferences (keywords, locations, weights) defined in `config.yaml`.
+
+## 📂 Project Structure
 
 ```
 job-agent/
-  job_agent/
-    agent.py              # Main loop
-    tools/                # Search, Fetch, Parse, Dedupe, Score
-    sinks/                # SQLite, CSV, Notion
-    config/               # Schema verification
-  data/                   # Local database/CSVs
-  config.yaml             # Your preferences
+├── job_agent/
+│   ├── agent.py            # Orchestrator & CLI entry point
+│   ├── config/             # Configuration schemas
+│   ├── tools/              # Core logic modules
+│   │   ├── web_search.py   # Query planner (Tier 1 & 2)
+│   │   ├── fetch.py        # Validated scrapers (JobSpy + DDG)
+│   │   ├── parse.py        # Normalization & extraction
+│   │   ├── dedupe.py       # Fingerprint & URL tracking
+│   │   └── score.py        # Fit scoring engine
+│   └── sinks/              # Data exporters
+│       ├── gsheet_sink.py  # Google Sheets integration
+│       └── sqlite_sink.py  # Local history database
+├── data/                   # Local database (SQLite)
+├── config.yaml             # User configuration
+├── credentials.json        # Google Cloud credentials
+└── main.py                 # Entry point
 ```
 
-## Setup
+## 🛠️ Setup
 
-1. Install dependencies:
-   ```bash
-   pip install -e .
-   ```
-
-2. Copy the example config and edit it:
-   ```bash
-   cp config.example.yaml config.yaml
-   ```
-
-## Usage
-
-Run the agent with the default config:
-```bash
-python -m job_agent.agent run
-```
-
-Or use the installed command:
-```bash
-job-agent run
-```
-
-### Overrides
-
-You can override specific settings via CLI flags for quick experiments:
+### 1. Environment Support
+It is recommended to use the provided Conda environment.
 
 ```bash
-# Search only in London
-job-agent run --location "London, UK"
-
-# Force remote only policies
-job-agent run --remote-only
-
-# Limit the number of jobs to fetch
-job-agent run --limit 10
+conda activate job-agent
+pip install -r requirements.txt
 ```
 
-## Configuration
+### 2. Configuration (`config.yaml`)
+Copy the example config and customize your search terms, locations, and scoring weights.
 
-Edit `config.yaml` to customize:
-*   **Keywords**: Titles you are looking for.
-*   **Locations**: Where to look.
-*   **Scoring**: Adjust weights for title match, seniority, etc.
-*   **Sinks**: Enable/Disable SQLite, CSV, or Notion.
+```yaml
+search:
+  keywords: ["Bioinformatics Scientist", "Computational Biologist"]
+  locations: ["United States", "Remote"]
+  remote_policy: "remote-allowed"
+
+scoring:
+  weights:
+    title_match: 0.5
+    seniority_match: 0.3
+    remote_match: 0.2
+```
+
+### 3. Google Sheets Setup
+1.  Create a Google Cloud Project and enable the **Google Sheets API** and **Google Drive API**.
+2.  Create a Service Account and download the JSON key file as `credentials.json` in the project root.
+3.  Share your target Google Sheet with the `client_email` found inside `credentials.json`.
+4.  Add the Sheet ID to `config.yaml`.
+
+## 🏃 Usage
+
+**Basic Run**:
+```bash
+python main.py
+```
+
+**Common Options**:
+
+Limit the number of jobs (good for testing):
+```bash
+python main.py --limit 10
+```
+
+Override location temporarily:
+```bash
+python main.py --location "Boston, MA"
+```
+
+Force remote-only search:
+```bash
+python main.py --remote-only
+```
+
+## 📊 Output
+
+*   **Console**: Real-time search progress, hit counts, and a summary table of top candidates.
+*   **Google Sheet**: Appends new unique rows with `Fit Score` and `Recommended Action` (Apply/Maybe/Skip).
+*   **SQLite**: Locally caches all seen jobs to ensure robust deduplication across sessions.

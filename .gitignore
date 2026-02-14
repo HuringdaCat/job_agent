@@ -12,3 +12,8 @@ __pycache__/
 *.pyc
 .venv/
 .env
+
+# Secrets
+credentials.json
+config.yaml
+

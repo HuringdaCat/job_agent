@@ -1,0 +1,13 @@
+pydantic
+typer>=0.9.0
+pyyaml
+requests
+beautifulsoup4
+sqlite-utils
+rich
+python-dotenv
+gspread
+google-auth
+python-jobspy
+pandas
+duckduckgo-search
